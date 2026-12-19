@@ -3,14 +3,17 @@ from decimal import Decimal
 from pydantic import BaseModel, Field, PastDate, StringConstraints
 from typing import Annotated
 
+# PostgreSQL не принимает нулевой символ в текстовых полях.
+TEXT_PATTERN = r'^[^\x00]*$'
+
 Name = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+    str, StringConstraints(strip_whitespace=True, pattern=TEXT_PATTERN, min_length=1, max_length=80)
 ]
 
 
 class User(BaseModel):
     login: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)
+        str, StringConstraints(strip_whitespace=True, pattern=TEXT_PATTERN, min_length=1, max_length=64)
     ]
     password: str = Field(min_length=1, max_length=128)
 
@@ -24,7 +27,7 @@ class Register(User):
 
 class Product_category(BaseModel):
     product_category_name: Name
-    description: str = Field(default="", max_length=500)
+    description: str = Field(default="", max_length=500, pattern=TEXT_PATTERN)
 
 
 class Receipt_items(BaseModel):

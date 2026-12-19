@@ -34,3 +34,15 @@ def test_access_denied():
 def test_login_template():
     assert "Вход в аккаунт" in TestClient(app).get("/login").text
 
+
+
+def test_null_character_in_product_name():
+    with pytest.raises(ValidationError) as error:
+        Receipt_items(product_name="Мо\x00локо", product_price=80, product_count=1, product_category_id=1)
+    assert error.value.errors()[0]["loc"] == ("product_name",)
+
+
+def test_null_character_in_csv():
+    with pytest.raises(HTTPException) as error:
+        parse_csv((header + "Мо\x00локо,80,2,1").encode())
+    assert error.value.status_code == 422
