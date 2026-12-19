@@ -1,0 +1,11 @@
+.env
+.venv/
+.vscode/
+__pycache__/
+.pytest_cache/
+*.pyc
+db/test*.sql
+db/image.png
+*.log
+*.local
+

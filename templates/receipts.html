@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="bar"><h1>Мои расходы</h1><input aria-label="Месяц отчёта" type="month" id="month" value="{{ today[:7] }}">
+<button class="light" id="upload">Импорт CSV</button><button id="new">＋ Новый чек</button></section>
+<div class="grid"><section class="card hero"><small>ЗА МЕСЯЦ</small><h2 id="sum">—</h2><p id="count"></p>
+<svg viewBox="0 0 360 95" id="bars" aria-label="Расходы по дням"></svg><div class="bar"><span>1</span><span>15</span><span id="last"></span></div></section>
+<section class="card"><h3>По категориям</h3><div id="breakdown"></div></section></div>
+<section class="card"><div class="bar"><h3>История покупок</h3>
+{% if user.role=='Admin' %}<button class="light" id="addCategory">＋ Категория</button>{% endif %}</div>
+<div class="scroll"><table><thead><tr><th>Дата</th><th>Чек</th><th>Позиций</th><th>Сумма</th><th></th></tr></thead><tbody id="history"></tbody></table></div><p id="empty" hidden>В этом месяце пока нет покупок.</p></section>
+<dialog id="editor"><form id="purchase"><h2>Чек</h2>
+<label>Дата покупки<input id="date" required type="date" value="{{ today }}"></label>
+<div id="items"></div><button class="light" type="button" id="plus">＋ Ещё товар</button>
+<footer><button type="button" class="light" data-close>Отмена</button><button>Сохранить</button></footer></form></dialog>
+<template id="line"><div class="line"><label>Товар<input required maxlength="80"></label>
+<label>Цена, ₽<input type="number" step=".01" min=".01" required></label>
+<label>Кол-во<input type="number" min="1" value="1" required></label>
+<label>Категория<select required>{% for c in categories %}<option value="{{ c.product_category_id }}">{{ c.product_category_name }}</option>{% endfor %}</select></label>
+<button type="button" class="light" aria-label="Убрать товар">×</button></div></template>
+<dialog id="importer"><form id="csv"><h2>Импорт чека</h2>
+<p>Один файл — один чек за сегодня. UTF-8, до 1 МБ.</p>
+<a href="/static/example.csv" download>Скачать пример CSV</a>
+<details><summary>Номера категорий</summary>{% for c in categories %}<p>{{ c.product_category_id }} · {{ c.product_category_name }}</p>{% endfor %}</details>
+<input type="file" name="file" accept=".csv" required>
+<footer><button type="button" data-close class="light">Отмена</button><button>Загрузить</button></footer></form></dialog>
+{% if user.role=='Admin' %}<dialog id="category"><form id="categoryForm"><h2>Новая категория</h2>
+<label>Название<input name="product_category_name" required maxlength="80"></label><label>Описание<input name="description" maxlength="500"></label>
+<footer><button type="button" data-close class="light">Отмена</button><button>Добавить</button></footer></form></dialog>{% endif %}
+{% endblock %}
