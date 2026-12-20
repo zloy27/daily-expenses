@@ -9,7 +9,8 @@ CREATE OR REPLACE VIEW receipt_total  AS
     GROUP BY(receipt_id)
     ) AS summ
     USING(receipt_id);
-
+SELECT *
+FROM receipt_total;
 
 
 
@@ -23,7 +24,8 @@ CREATE OR REPLACE VIEW daily_expenses AS
     GROUP BY (user_id,date);
 
 
-
+SELECT *
+FROM daily_expenses;
 
 
 -- 	Аналитический отчёт (JOIN 3+ таблиц)
@@ -38,7 +40,8 @@ CREATE OR REPLACE VIEW  category_expenses AS(
     WHERE r.deleted_at IS NULL
     GROUP BY(pc.product_category_id,user_id)
 );
-
+SELECT *
+FROM category_expenses;
 
 -- 	Агрегирующее представление
 -- 	Группирует расходы по пользователю, году и месяцу с помощью GROUP BY и SUM.
@@ -49,15 +52,17 @@ CREATE OR REPLACE VIEW monthly_expenses AS (
 );
 
 
-
+SELECT * 
+FROM monthly_expenses;
 
 
 -- 	Представление с комплексной фильтрацией
 -- 	Одновременно проверяет текущий год, месяц и отсутствие отметки об удалении чека.
 CREATE OR REPLACE VIEW current_month_receipts AS (
-    SELECT receipt_id, EXTRACT(YEAR FROM date) AS year, EXTRACT(MONTH FROM date) AS month,total_price,user_id
+    SELECT receipt_id, EXTRACT(YEAR FROM date) AS year, EXTRACT(MONTH FROM date),total_price,user_id
     FROM receipt_total
     WHERE deleted_at IS NULL AND EXTRACT(YEAR FROM date) = EXTRACT(YEAR FROM NOW()) AND EXTRACT(MONTH FROM date) = EXTRACT(MONTH FROM NOW()) 
 );
 
-
+SELECT *
+FROM current_month_receipts;
