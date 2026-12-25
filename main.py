@@ -1,5 +1,7 @@
 from fastapi import FastAPI,HTTPException,Response,Cookie,Depends,Request,UploadFile
+from fastapi.templating import Jinja2Templates
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from database import get_connection
 from schemas import User,Register, Product_category,Receipt, Receipt_items
 from datetime import date,datetime
@@ -14,27 +16,35 @@ async def Sql_function(par,user):
     cursor = connection.cursor()
     try:
         cursor.execute(
-            "SELECT r.*, t.payment_amount "
-            "FROM receipt AS r "
-            "LEFT JOIN transactions AS t ON r.receipt_id = t.receipt_id "
-            "WHERE r.receipt_id = %s AND r.user_id =%s AND r.deleted_at IS NULL;",(par,user[0])
-        )
-        res = cursor.fetchall()
-    
-        if res == []:
+            'SELECT * ' \
+            'FROM receipt_total ' \
+            'WHERE receipt_id = %s AND user_id = %s AND deleted_at IS NULL',
+            (par,user[0])
+            )
+        receipt = cursor.fetchone()
+        if receipt == None:
             raise HTTPException(
                 status_code=404,
-                detail='чек отсутствует или принадлежит другому пользователю'
+                detail="чек не найден"
             )
         else:
-            return res
+            cursor.execute('' \
+            'SELECT *' \
+            'FROM Receipt_items  ' \
+            'WHERE receipt_id = %s', (par,))
+            items = cursor.fetchall()
+            return ({
+                "receipt": receipt,
+                "items": items
+                    })
     finally:
         cursor.close()
         connection.close()
-    
 
 
 app = FastAPI()
+app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory="templates")
 
 def get_current_user(session_cookie: str | None = Cookie(default= None)):
     if session_cookie == None:
@@ -72,14 +82,13 @@ async def get_current_admin(user=Depends(get_current_user)):
         )
 
 
-
 @app.get("/receipts/{receipt_id}")
 async def root(receipt_id: int,user=Depends(get_current_user)):
     return await Sql_function(receipt_id,user)
 
 
 @app.get("/receipts")
-async def receipts(User=Depends(get_current_user)):
+async def get_receipts(User=Depends(get_current_user)):
     connection = get_connection()
     cursor = connection.cursor()
     try:
@@ -90,7 +99,40 @@ async def receipts(User=Depends(get_current_user)):
         cursor.close()
         connection.close()
 
-
+@app.get("/login")
+async def login_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html"
+    )
+@app.get("/register")
+async def register_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="register.html"
+    )
+@app.get("/")
+async def home_page(request: Request,user =  Depends(get_current_user)):
+    receipts = await get_receipts(user)
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={
+            "user": user,
+            "receipts": receipts
+        }
+    )
+@app.get("/categories")
+async def get_categories(User = Depends(get_current_user)):
+    connection = get_connection()
+    cursor = connection.cursor()
+    try:
+        cursor.execute('SELECT product_category_id,product_category_name FROM Product_category WHERE is_active = TRUE')
+        result = cursor.fetchall()
+        return result
+    finally:
+        cursor.close()
+        connection.close()
 
 @app.post("/logout")
 async def logout(response:Response, session_cookie: str | None = Cookie(default= None)):
@@ -203,30 +245,42 @@ async def receipts(receipt: Receipt,User=Depends(get_current_user)):
 @app.post("/receipts/upload")
 async def load_csv(file:UploadFile, user = Depends(get_current_user)):
     content = await file.read()
-    text = content.decode("utf-8-sig")
-    file_items = io.StringIO(text)
-    reader = csv.DictReader(file_items)
-    products_arr = []
     try:
-        for item in reader:
-            product = Receipt_items(**item)
-            products_arr.append(product)
-    except ValidationError:
+        text = content.decode("utf-8-sig")
+        file_items = io.StringIO(text)
+        reader = csv.DictReader(file_items)
+        products_arr = []
+        try:
+            for item in reader:
+                if None not in item:
+                    product = Receipt_items(**item)
+                    products_arr.append(product)
+                else:
+                    raise HTTPException(
+                        status_code=422,
+                        detail='Лишнее значение в строке CSV'
+                    )
+        except ValidationError:
+            raise HTTPException(
+                status_code=422,
+                detail="некорректное количество товара"
+            )
+        if products_arr == []:
+            raise HTTPException(
+                status_code=422,
+                detail="некорректный файл"
+            )
+        else:
+            receipt_item = Receipt(
+                date=date.today(),
+                items=products_arr
+            )
+        return await receipts(receipt_item,user)
+    except UnicodeDecodeError:
         raise HTTPException(
             status_code=422,
-            detail="некорректное количество товара"
+            detail="неправильная кодировка файла"
         )
-    if products_arr == []:
-        raise HTTPException(
-            status_code=422,
-            detail="некорректный файл"
-        )
-    else:
-        receipt_item = Receipt(
-            date=date.today(),
-            items=products_arr
-        )
-    return await receipts(receipt_item,user)
 
 @app.put("/receipts/{receipt_id}")
 async def update_receipt(receipt_id:int,receipt:Receipt,user = Depends(get_current_user)):
@@ -264,7 +318,7 @@ async def update_receipt(receipt_id:int,receipt:Receipt,user = Depends(get_curre
     finally:
             cursor.close()
             connection.close()
-    
+
 
 @app.delete("/receipts/{receipt_id}")
 async def delete_receipt(receipt_id:int,user =Depends(get_current_user)):
@@ -296,4 +350,3 @@ def hash_password(pasw):
     password_hash = pwdlib.PasswordHash.recommended()
     hash_value = password_hash.hash(f"{pasw}")
     return hash_value
-

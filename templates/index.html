@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<header><div class="wrap bar">
+  {{ brand() }}
+  <div class="actions">
+    {% if user[1] == 'Admin' %}<button id="category" class="light">+ Категория</button>{% endif %}
+    <span class="role">{{ 'Администратор' if user[1]=='Admin' else 'Пользователь' }} № {{ user[0] }}</span>
+    <button id="logout" class="light">Выйти</button>
+  </div>
+</div></header>
+<main class="wrap dashboard">
+  <div class="bar">
+    <h1>Мои чеки</h1>
+    <div class="actions">
+      <button id="import" class="light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>Импорт CSV</button>
+      <button id="new">＋ Новый чек</button>
+    </div>
+  </div>
+  <section class="summary purple">
+    <div><span>Расходы за период</span><strong id="sum"></strong>
+    <div class="metrics"><span>Чеков <b id="count"></b></span><span>Средний чек <b id="average"></b></span></div></div>
+    <img src="/static/wallet.svg" alt="">
+  </section>
+  <section class="panel">
+    <div class="bar"><h2>История покупок</h2>
+      <select id="period" aria-label="Период расходов"><option value="">За всё время</option></select>
+    </div>
+    <table>
+      <thead><tr><th>Чек</th><th>Дата покупки</th><th>Позиций</th><th>Сумма</th><th aria-label="Действия"></th></tr></thead>
+      <tbody id="history"></tbody>
+    </table>
+    <div id="empty" hidden><h3>Здесь появятся ваши чеки</h3><p>Добавьте первый чек вручную или загрузите CSV.</p></div>
+  </section>
+</main>
+<script type="application/json" id="initial">
+[
+  {% for r in receipts %}
+  {"id": {{ r[0] }}, "date": {{ (r[1]|string)|tojson }}, "count": {{ r[3] }}, "total": {{ r[-1]|float }}}{% if not loop.last %},{% endif %}
+  {% endfor %}
+]
+</script>
+<dialog id="editor">
+  <form id="purchase">
+    <h2 id="editorTitle"></h2>
+    <label>Дата покупки<input id="date" type="date" required></label>
+    <div id="items"></div>
+    <button class="light" type="button" id="add">＋ Ещё товар</button>
+    <div class="bar"><b>Итого</b><strong id="total"></strong></div>
+    <footer>{{ cancel() }}<button>Сохранить</button></footer>
+  </form>
+</dialog>
+<template id="line">
+  <div class="line">
+    <label>Товар<input required placeholder="Название"></label>
+    <label>Цена, ₽<input type="number" step="0.01" min="0.01" required></label>
+    <label>Кол-во<input type="number" min="1" value="1" required></label>
+    <label>Категория<select required></select></label>
+    <button type="button" aria-label="Убрать товар" class="light">×</button>
+  </div>
+</template>
+<dialog id="details">
+  <div class="bar"><h2 id="number"></h2><button class="light" data-close aria-label="Закрыть">×</button></div>
+  <p id="day"></p><div id="products"></div>
+  <div class="bar subtotal"><b>Итого</b><strong id="amount"></strong></div>
+  <footer><button id="remove" class="danger">Удалить</button><button id="edit">Изменить</button></footer>
+</dialog>
+<dialog id="confirm">
+  <h2>Удалить чек?</h2><p id="question"></p>
+  <footer>{{ cancel() }}<button class="danger" id="delete">Удалить</button></footer>
+</dialog>
+<dialog id="importer">
+  <form id="csv">
+    <h2>Импорт чека</h2>
+    <p>Один файл — один чек за сегодня. Сохраните CSV в UTF-8 с разделителем «запятая». Цены указывайте через точку.</p>
+    <a id="example" download="receipt.csv">Скачать пример CSV</a>
+    <details><summary>Номера категорий</summary><div id="codes"></div></details>
+    <label>Файл CSV<input type="file" name="file" accept=".csv,text/csv" required></label>
+    <footer>{{ cancel() }}<button>Загрузить</button></footer>
+  </form>
+</dialog>
+{% if user[1] == 'Admin' %}
+<dialog id="categoryDialog">
+  <form id="categoryForm">
+    <h2>Новая категория</h2>
+    <label>Название<input name="product_category_name" required></label>
+    <label>Описание<input name="description" required></label>
+    <footer>{{ cancel() }}<button>Добавить</button></footer>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

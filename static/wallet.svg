@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300">
+<defs>
+ <linearGradient id="face" x2=".8" y2="1"><stop stop-color="#f8f6ff"/><stop offset="1" stop-color="#c5baff"/></linearGradient>
+ <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#c6ff8e"/><stop offset="1" stop-color="#86da54"/></linearGradient>
+ <g id="coin" stroke="#291e56" stroke-width="3"><circle cy="5" r="26" fill="#76bf4c"/><circle r="26" fill="#ceff90"/><circle r="20" fill="none" stroke="#95d45b"/><path d="M-5 13v-25h8a7 7 0 010 14h-14m0 5H5" fill="none" stroke-width="4"/></g>
+</defs>
+<ellipse cx="211" cy="265" rx="132" ry="12" fill="#2b168a" opacity=".42"/>
+<g stroke="#281d55" stroke-width="4" stroke-linejoin="round" transform="rotate(-8 205 165)">
+<rect x="95" y="95" width="211" height="150" rx="21" fill="#ad9bec"/>
+<rect x="106" y="106" width="188" height="55" rx="11" fill="#37296c"/>
+<g transform="rotate(-18 155 140)"><rect x="123" y="57" width="140" height="115" rx="11" fill="url(#rim)"/><path d="M124 79h138v18H124z" fill="#352563"/></g>
+<g transform="rotate(19 237 112)">
+<path d="M190 164V36l10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7v128" fill="white"/>
+<path d="M209 65h61M209 80h28m17 0h16m-61 14h28m17 0h16" stroke-linecap="round" stroke-width="5"/>
+<path d="M208 109h63" stroke-dasharray="5 5"/></g>
+<rect x="95" y="128" width="220" height="128" rx="20" fill="url(#face)"/>
+<rect x="106" y="139" width="198" height="106" rx="12" fill="none" stroke="#9382d2" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M318 171h-48a22 22 0 000 44h48q8 0 8-8v-28q0-8-8-8Z" fill="#9475ff"/>
+<circle cx="271" cy="193" r="8" fill="#dcff9c"/>
+<path d="m138 192 14 14 29-34" stroke="#6244d6" stroke-width="10" fill="none" stroke-linecap="round"/>
+</g>
+<use href="#coin" transform="translate(78 109) rotate(-23)"/>
+<use href="#coin" transform="translate(328 232) rotate(21) scale(1.13)"/>
+<path fill="#fff" d="M92 181q0 17 17 17-17 0-17 17 0-17-17-17 17 0 17-17m244-124q0 22 22 22-22 0-22 22 0-22-22-22 22 0 22-22M162 12q0 13 13 13-13 0-13 13 0-13-13-13 13 0 13-13"/>
+</svg>

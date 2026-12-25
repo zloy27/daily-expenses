@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Мои чеки{% endblock %} · Чеклист</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  <script defer src="{{ url_for('static', path='script.js') }}"></script>
+</head>
+<body>
+{% macro brand() %}
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M11 30V10l4 2 5-2 5 2 4-2v20l-4-2-5 2-5-2Z" fill="white"/><path d="m15 19 4 4 6-7" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>Чеклист</div>
+{% endmacro %}
+{% macro cancel() %}<button type="button" class="light" data-close>Отмена</button>{% endmacro %}
+{% block content %}{% endblock %}
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<main class="auth">
+  <aside class="purple">
+    {{ brand() }}
+    <img src="/static/wallet.svg" alt="">
+    <div><h2>Все покупки<br>в одном месте</h2><p>Сохраняйте чеки, добавляйте покупки из CSV и следите за расходами.</p></div>
+  </aside>
+  <section>
+    {% block form %}
+    <form id="login" method="post">
+      <h1>Вход в аккаунт</h1>
+      <p>Введите данные для входа в Чеклист.</p>
+      <label>Логин<input name="login" autocomplete="username" minlength="3" placeholder="Ваш логин" required></label>
+      <label>Пароль<input type="password" name="password" autocomplete="current-password" minlength="5" placeholder="Ваш пароль" required></label>
+      <button>Войти</button>
+      <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+    </form>
+    {% endblock %}
+  </section>
+</main>
+{% endblock %}
