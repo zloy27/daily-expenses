@@ -76,7 +76,12 @@ Get-Content -Encoding utf8 db/schema.sql,db/view.sql,db/test_data.sql | docker e
 
 ## Структура
 
-- `main.py` — маршруты FastAPI, проверка прав, сессии и обработка CSV.
+- `main.py` — создание приложения, подключение роутеров и статики, обработка HTTP-ошибок.
+- `dependencies.py` — проверка сессии и прав администратора.
+- `routers/auth.py` — регистрация, вход, выход и хеширование паролей.
+- `routers/receipts.py` — работа с чеками и импорт CSV.
+- `routers/categories.py` — получение и создание категорий.
+- `routers/pages.py` — страницы входа, регистрации и списка чеков.
 - `schemas.py` — входные модели Pydantic.
 - `database.py` — соединение с PostgreSQL через Psycopg 3.
 - `db/` — схема, представления и учебные данные.

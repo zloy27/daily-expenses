@@ -1,6 +1,6 @@
 from schemas import Receipt_items,Receipt
 from pydantic import ValidationError
-from main import get_current_admin
+from dependencies import get_current_admin
 import pytest
 from datetime import date
 
